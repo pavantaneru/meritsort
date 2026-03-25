@@ -1,0 +1,17 @@
+node_modules
+.next
+dist
+coverage
+.turbo
+.DS_Store
+.env
+.env.local
+*.log
+uploads
+exports
+apps/web/generated
+apps/web/.next
+apps/web/node_modules
+packages/*/dist
+postgres-data
+redis-data

@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RunStatus {
+  DRAFT
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum QuestionStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model Run {
+  id                    String            @id @default(cuid())
+  status                RunStatus         @default(DRAFT)
+  sourceFilename        String
+  sourceSheetName       String
+  sourceWorkbookPath    String
+  exportWorkbookPath    String?
+  candidateIdentifier   String?
+  rowCount              Int
+  enabledQuestionIds    String[]
+  errorMessage          String?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  candidates            Candidate[]
+  answers               Answer[]
+  questions             Question[]
+  comparisons           Comparison[]
+  questionRankings      QuestionRanking[]
+  finalResults          FinalResult[]
+}
+
+model Candidate {
+  id            String          @id @default(cuid())
+  runId         String
+  externalId    String
+  label         String
+  rowIndex      Int
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  run           Run             @relation(fields: [runId], references: [id], onDelete: Cascade)
+  answers       Answer[]
+  finalResult   FinalResult?
+  questionRanks QuestionRanking[]
+
+  @@unique([runId, externalId])
+}
+
+model Question {
+  id             String           @id @default(cuid())
+  runId          String
+  externalId     String
+  label          String
+  columnKey      String
+  enabled        Boolean
+  status         QuestionStatus   @default(QUEUED)
+  errorMessage   String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  run            Run              @relation(fields: [runId], references: [id], onDelete: Cascade)
+  answers        Answer[]
+  comparisons    Comparison[]
+  rankings       QuestionRanking[]
+
+  @@unique([runId, externalId])
+}
+
+model Answer {
+  id           String    @id @default(cuid())
+  runId        String
+  questionId   String
+  candidateId  String
+  text         String    @db.Text
+  isBlank      Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  run          Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+  question     Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  candidate    Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, candidateId])
+}
+
+model Comparison {
+  id                 String   @id @default(cuid())
+  runId              String
+  questionId         String
+  leftAnswerId       String
+  rightAnswerId      String
+  winnerAnswerId     String
+  leftCandidateId    String
+  rightCandidateId   String
+  winnerCandidateId  String
+  rawResponse        String   @db.Text
+  promptVersion      String
+  model              String
+  latencyMs          Int
+  attempt            Int
+  createdAt          DateTime @default(now())
+  run                Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  question           Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+model QuestionRanking {
+  id           String    @id @default(cuid())
+  runId        String
+  questionId   String
+  candidateId  String
+  rank         Int
+  createdAt    DateTime  @default(now())
+  run          Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+  question     Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  candidate    Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, candidateId])
+}
+
+model FinalResult {
+  id           String    @id @default(cuid())
+  runId        String
+  candidateId  String    @unique
+  totalScore   Int
+  finalRank    Int
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  run          Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+  candidate    Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}

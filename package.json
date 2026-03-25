@@ -1,0 +1,20 @@
+{
+  "name": "meritsort",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @meritsort/core && npm run build --workspace @meritsort/ai && npm run build --workspace @meritsort/ui && npm run build --workspace @meritsort/web",
+    "dev": "npm run dev --workspace @meritsort/web",
+    "worker": "npm run worker --workspace @meritsort/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "npm run format --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

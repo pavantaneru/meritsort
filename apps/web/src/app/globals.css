@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100vh;
+  background-image: radial-gradient(circle at top left, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0) 40%),
+    linear-gradient(135deg, #f4fbff 0%, #d9eaf4 48%, #f4eee7 100%);
+  color: #102838;
+}
+
+* {
+  border-color: rgba(120, 149, 167, 0.24);
+}
+
+.grid-haze {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
